@@ -3,7 +3,7 @@ import type { MistakeDist } from '../../types'
 import { labelMap } from '../../utils/formatters'
 import { tooltipStyle } from './chartTheme'
 
-const COLORS = ['#7C6CFF', '#E05A8A', '#FFB020', '#2E8FD0', '#12A67A', '#E0743A', '#8B6FE0', '#4CC9C0', '#C0A04A', '#8A90A6']
+const COLORS = ['#E9A65A', '#F2697B', '#8FB5EA', '#3DD6A3', '#E0743A', '#B7A6E8', '#4CC9C0', '#C9B26B', '#D98FB0', '#8A90A6']
 
 export default function MistakeDonut({ data }: { data: MistakeDist[] }) {
   const rows = (data ?? []).filter((d) => d.mistake !== 'none')
@@ -24,7 +24,7 @@ export default function MistakeDonut({ data }: { data: MistakeDist[] }) {
           </PieChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="font-display text-[24px] font-bold leading-none" style={{ color: 'var(--text)' }}>{total}</span>
+          <span className="font-display text-[30px] leading-none" style={{ color: 'var(--text)' }}>{total}</span>
           <span className="text-[11px] mt-1" style={{ color: 'var(--text3)' }}>mistakes</span>
         </div>
       </div>

@@ -11,13 +11,13 @@ export interface CreateTradePayload {
   buyPrice: number;
   sellPrice?: number;
   quantity: number
-  entryDate: string; 
-  exitDate?: string; 
-  sector: string; 
+  entryDate: string;
+  exitDate?: string;
+  sector: string;
   emotionBefore?: string
-  emotionAfter?: string; 
-  mistakeCategory?: string; 
-  convictionScore?: number; 
+  emotionAfter?: string;
+  mistakeCategory?: string;
+  convictionScore?: number;
   notes?: string
 }
 

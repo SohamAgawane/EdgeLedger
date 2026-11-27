@@ -275,7 +275,7 @@ export default function TradeDrawer({ open, onClose, editId }: TradeDrawerProps)
               className="flex items-center justify-between px-5 py-4 sticky top-0 z-10"
               style={{ background: 'var(--card)', borderBottom: '1px solid var(--border)' }}
             >
-              <h2 className="text-[18px] font-bold" style={{ color: 'var(--text)' }}>
+              <h2 className="font-display text-[26px] leading-none" style={{ color: 'var(--text)' }}>
                 {isEdit ? 'Edit trade' : 'Log a trade'}
               </h2>
               <button

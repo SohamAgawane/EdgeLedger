@@ -39,7 +39,7 @@ export default function Modal({ open, onClose, title, children, width = 460 }: P
               style={{ maxWidth: width, boxShadow: '0 30px 80px -20px rgba(0,0,0,.45)' }}
             >
               <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
-                <h2 className="text-[16px] font-bold" style={{ color: 'var(--text)' }}>{title}</h2>
+                <h2 className="font-display text-[24px] leading-none" style={{ color: 'var(--text)' }}>{title}</h2>
                 <button onClick={onClose} aria-label="Close"
                   className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-[var(--bg2)]"
                   style={{ color: 'var(--text2)' }}>

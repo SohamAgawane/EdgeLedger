@@ -150,7 +150,7 @@ export default function Dashboard() {
 function Header({ greeting, first }: { greeting: string; first: string }) {
   return (
     <div>
-      <h2 className="text-[28px] sm:text-[34px] font-bold leading-tight" style={{ color: 'var(--text)' }}>{greeting}, {first}</h2>
+      <h2 className="font-display text-[34px] sm:text-[44px] leading-[1.05]" style={{ color: 'var(--text)' }}>{greeting}, {first}</h2>
       <p className="text-[14px] mt-1" style={{ color: 'var(--text3)' }}>
         {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
       </p>

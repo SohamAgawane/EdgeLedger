@@ -3,46 +3,51 @@
 @tailwind utilities;
 
 @layer base {
+  /* Design tokens. Light is the in-app default for daylight use; dark follows the marketing site. */
   :root {
-    --bg:        #F4F5F9;
-    --bg2:       #ECEEF4;
+    --bg:        #F6F5F1;
+    --bg2:       #EFEDE7;
     --card:      #FFFFFF;
-    --border:    #E3E6EE;
-    --border2:   #CDD2DE;
-    --text:      #10142A;
-    --text2:     #565D75;
-    --text3:     #8A90A6;
-    --brand:     #5B4DF0;
-    --brand2:    #7C6CFF;
-    --brand-bg:  #EEECFF;
-    --profit:    #0C9A69;
-    --profit-bg: #E5F6EF;
-    --loss:      #DC3F5B;
-    --loss-bg:   #FDEBEF;
-    --warn:      #B8730B;
-    --warn-bg:   #FCF2DF;
-    --shadow:    0 1px 2px rgba(16,20,42,.04), 0 8px 24px -12px rgba(16,20,42,.12);
+    --border:    #E3E0D8;
+    --border2:   #CFCBC0;
+    --text:      #0C0F14;
+    --text2:     #50565F;
+    --text3:     #858A92;
+    --brand:     #2B5C9E;
+    --brand2:    #234E88;
+    --brand-bg:  #E6EEF8;
+    --on-brand:  #FFFFFF;
+    --profit:    #0B8A5F;
+    --profit-bg: #E2F3EC;
+    --loss:      #C93550;
+    --loss-bg:   #FBE9ED;
+    --warn:      #A9610A;
+    --warn-bg:   #FAF0DD;
+    --shadow:    0 1px 2px rgba(12,15,20,.04), 0 8px 24px -14px rgba(12,15,20,.14);
     --ring:      color-mix(in srgb, var(--brand) 28%, transparent);
+    --sunrise:   #E9A65A;
   }
   .dark {
-    --bg:        #0A0E1F;
-    --bg2:       #0F1429;
-    --card:      #121830;
-    --border:    #212948;
-    --border2:   #323C60;
-    --text:      #EEF0FA;
-    --text2:     #A3AAC6;
-    --text3:     #6C7498;
-    --brand:     #8B7FFF;
-    --brand2:    #6F62F5;
-    --brand-bg:  #1B1A47;
-    --profit:    #2DD4A0;
-    --profit-bg: #0B2A25;
-    --loss:      #FF6B87;
-    --loss-bg:   #2D1220;
-    --warn:      #FFB84D;
-    --warn-bg:   #2A1F0E;
-    --shadow:    0 1px 2px rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.6);
+    --bg:        #050505;
+    --bg2:       #0B0F14;
+    --card:      #111923;
+    --border:    rgba(255,255,255,.08);
+    --border2:   rgba(255,255,255,.15);
+    --text:      #F5F3EE;
+    --text2:     #A0A4AA;
+    --text3:     #777C84;
+    --brand:     #8FB5EA;
+    --brand2:    #A8C8F2;
+    --brand-bg:  rgba(143,181,234,.12);
+    --on-brand:  #050505;
+    --profit:    #3DD6A3;
+    --profit-bg: rgba(61,214,163,.12);
+    --loss:      #F2697B;
+    --loss-bg:   rgba(242,105,123,.12);
+    --warn:      #E9A65A;
+    --warn-bg:   rgba(233,166,90,.12);
+    --shadow:    none;
+    --ring:      color-mix(in srgb, var(--brand) 30%, transparent);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -50,12 +55,13 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Geist', system-ui, sans-serif;
-    font-feature-settings: 'ss01', 'cv11';
+    font-family: 'Geist Variable', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     margin: 0;
   }
-  h1, h2, h3 { font-family: 'Bricolage Grotesque', 'Geist', sans-serif; letter-spacing: -0.02em; }
+  h1, h2, h3 { letter-spacing: -0.015em; }
+  /* Instrument Serif ships one weight; never let the browser fake a bold. */
+  .font-display { font-synthesis: none; font-weight: 400; letter-spacing: -0.01em; }
   ::selection { background: color-mix(in srgb, var(--brand) 30%, transparent); }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -67,9 +73,9 @@
 }
 
 @layer components {
-  .card  { background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+  .card  { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
   .card2 { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
 
   .input-base {
     width: 100%; background: var(--card); border: 1px solid var(--border2);
@@ -88,28 +94,25 @@
 
   .btn-primary {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    background: var(--brand); color: #fff; border: none; border-radius: 10px;
+    background: var(--brand); color: var(--on-brand); border: none; border-radius: 8px;
     padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
     transition: background .15s, transform .12s, box-shadow .15s; font-family: inherit; white-space: nowrap;
-    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 6px 16px -6px color-mix(in srgb, var(--brand) 70%, transparent);
   }
-  .dark .btn-primary { color: #0A0E1F; }
   .btn-primary:hover  { background: var(--brand2); }
-  .dark .btn-primary:hover { background: color-mix(in srgb, var(--brand) 88%, #fff); }
   .btn-primary:active { transform: translateY(1px) scale(.985); }
-  .btn-primary:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
 
   .btn-ghost {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     background: var(--card); color: var(--text); border: 1px solid var(--border2);
-    border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 500;
+    border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 500;
     cursor: pointer; transition: background .15s, border-color .15s; font-family: inherit; white-space: nowrap;
   }
   .btn-ghost:hover { background: var(--bg2); }
   .btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
 
   .label { display: block; font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
-  .mono  { font-family: 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .mono  { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .num   { font-variant-numeric: tabular-nums; }
 
   .shimmer-box {
@@ -120,16 +123,19 @@
   .profit { color: var(--profit); }
   .loss   { color: var(--loss); }
 
-  .section-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--text); }
+  .section-title { font-weight: 600; font-size: 14.5px; letter-spacing: -0.005em; color: var(--text); }
   .section-sub   { font-size: 12.5px; color: var(--text3); margin-top: 2px; }
 
-  /* Landing page helpers */
-  .grid-fade {
-    background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px);
-    background-size: 56px 56px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
-            mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
-  }
+  /* Marketing site: always dark, always black-and-white buttons. */
+  .m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px;
+    border-radius: 4px; font-size: 14.5px; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s, border-color .2s; }
+  .m-btn-dark  { background: #050505; color: #fff; border: 1px solid rgba(255,255,255,.14); }
+  .m-btn-dark:hover  { background: #15191f; }
+  .m-btn-light { background: #fff; color: #0a0a0a; border: 1px solid #fff; }
+  .m-btn-light:hover { background: #e9e7e2; border-color: #e9e7e2; }
+  .m-btn-sm { height: 36px; padding: 0 16px; font-size: 13.5px; }
+  .m-eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--text3); }
 }
+
+@keyframes m-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.m-rise { animation: m-rise .9s cubic-bezier(.2,.7,.2,1) both; }

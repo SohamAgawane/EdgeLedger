@@ -63,13 +63,13 @@ export default function Analytics() {
           <span className="w-10 h-10 rounded-xl hidden sm:flex items-center justify-center shrink-0" style={{ background: 'var(--brand-bg)', color: 'var(--brand)' }}><CalendarDays size={19} /></span>
           <div className="flex-1">
             <p className="text-[13px]" style={{ color: 'var(--text3)' }}>Best trading day</p>
-            <p className="font-display text-[24px] font-bold" style={{ color: 'var(--profit)' }}>{bestDay.day}</p>
+            <p className="font-display text-[30px]" style={{ color: 'var(--profit)' }}>{bestDay.day}</p>
             <p className="mono text-[12.5px]" style={{ color: 'var(--text2)' }}>{fCurrency(bestDay.avgPnl)} avg P&L</p>
           </div>
           <div className="hidden sm:block self-stretch w-px" style={{ background: 'var(--border)' }} />
           <div className="flex-1">
             <p className="text-[13px]" style={{ color: 'var(--text3)' }}>Worst trading day</p>
-            <p className="font-display text-[24px] font-bold" style={{ color: 'var(--loss)' }}>{worstDay.day}</p>
+            <p className="font-display text-[30px]" style={{ color: 'var(--loss)' }}>{worstDay.day}</p>
             <p className="mono text-[12.5px]" style={{ color: 'var(--text2)' }}>{fCurrency(worstDay.avgPnl)} avg P&L</p>
           </div>
         </div>

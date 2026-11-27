@@ -38,11 +38,11 @@ export default function Sidebar() {
       style={{ background: 'var(--card)', borderRight: '1px solid var(--border)' }}
     >
       <div className="flex items-center gap-3 px-[18px] h-[64px] shrink-0">
-        <NavLink to="/" aria-label="EdgeLedger home" className="shrink-0"><LogoMark size={32} /></NavLink>
+        <NavLink to="/" aria-label="EdgeLedger home" className="shrink-0" style={{ color: 'var(--text)' }}><LogoMark size={30} /></NavLink>
         <AnimatePresence>
           {!collapsed && (
             <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}
-              className="font-display text-[18px] font-bold tracking-tight whitespace-nowrap" style={{ color: 'var(--text)' }}>
+              className="font-display text-[23px] leading-none whitespace-nowrap" style={{ color: 'var(--text)' }}>
               EdgeLedger
             </motion.span>
           )}
@@ -60,7 +60,7 @@ export default function Sidebar() {
             <div className="space-y-0.5">
               {NAV_LINKS.filter((l) => l.group === g).map(({ to, icon: Icon, label }) => (
                 <NavLink key={to} to={to} title={collapsed ? label : undefined}
-                  className="relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] transition-colors"
+                  className="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] transition-colors"
                   style={({ isActive }) => ({
                     background: isActive ? 'var(--brand-bg)' : 'transparent',
                     color: isActive ? 'var(--brand)' : 'var(--text2)',
@@ -84,7 +84,7 @@ export default function Sidebar() {
       <div className="px-3 pb-3 pt-3 space-y-1" style={{ borderTop: '1px solid var(--border)' }}>
         <div className="flex items-center gap-3 px-2 py-2 rounded-xl">
           <div className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0"
-            style={{ background: 'var(--brand)', color: 'var(--card)' }}>
+            style={{ background: 'var(--brand)', color: 'var(--on-brand)' }}>
             {user?.fullName?.[0]?.toUpperCase() ?? 'U'}
           </div>
           {!collapsed && (

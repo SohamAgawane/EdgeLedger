@@ -6,9 +6,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans:    ['Geist', 'system-ui', 'sans-serif'],
-        display: ['"Bricolage Grotesque"', 'Geist', 'system-ui', 'sans-serif'],
-        mono:    ['"Geist Mono"', 'ui-monospace', 'monospace'],
+        sans:    ['"Geist Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        mono:    ['"Geist Mono Variable"', 'ui-monospace', 'monospace'],
       },
       keyframes: {
         shimmer: {
