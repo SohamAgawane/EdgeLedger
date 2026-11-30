@@ -1,19 +1,19 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import { useThemeStore } from './store/themeStore'
 import ProtectedRoute from './components/layout/ProtectedRoute'
-import AppLayout     from './components/layout/AppLayout'
-import Landing       from './pages/Landing'
-import Login         from './pages/Login'
-import Register      from './pages/Register'
-import Dashboard     from './pages/Dashboard'
-import Journal       from './pages/Journal'
-import Analytics     from './pages/Analytics'
-import Watchlist     from './pages/Watchlist'
-import Rules         from './pages/Rules'
-import Settings      from './pages/Settings'
+import Landing from './pages/Landing' // eager: it is the entry point for most visitors
+const AppLayout = lazy(() => import('./components/layout/AppLayout'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Journal = lazy(() => import('./pages/Journal'))
+const Analytics = lazy(() => import('./pages/Analytics'))
+const Watchlist = lazy(() => import('./pages/Watchlist'))
+const Rules = lazy(() => import('./pages/Rules'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 2 * 60 * 1000, refetchOnWindowFocus: false } } })
 
@@ -27,6 +27,7 @@ export default function App() {
   return (
     <QueryClientProvider client={qc}>
       <BrowserRouter>
+        <Suspense fallback={<div className="min-h-screen" style={{ background: 'var(--bg)' }} />}>
         <Routes>
           <Route path="/"         element={<Landing />} />
           <Route path="/login"    element={<Login />} />
@@ -43,13 +44,14 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
       <Toaster
         position="top-right"
         toastOptions={{
           style: {
             background: 'var(--card)', color: 'var(--text)', border: '1px solid var(--border2)',
-            borderRadius: 12, fontSize: 13.5, fontFamily: 'Geist, sans-serif', boxShadow: 'var(--shadow)',
+            borderRadius: 12, fontSize: 13.5, fontFamily: "\"Geist Variable\", system-ui, sans-serif", boxShadow: 'var(--shadow)',
           },
         }}
       />

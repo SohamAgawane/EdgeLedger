@@ -107,7 +107,9 @@ export default function Dashboard() {
               </div>
             )}
           </div>
-          <div className="flex-1 min-h-[240px] mt-4"><PerformanceChart trades={tradeData?.trades ?? []} /></div>
+          <div className="relative w-full min-w-0 h-[240px] sm:h-[280px] mt-4">
+  <PerformanceChart trades={tradeData?.trades ?? []} />
+</div>
         </div>
 
         <div className="card p-5 sm:p-6 flex flex-col">

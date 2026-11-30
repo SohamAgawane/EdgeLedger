@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getRulesApi, createRuleApi, updateRuleApi, toggleRuleApi, deleteRuleApi } from '../api/rules'
+import { getRulesApi, createRuleApi, toggleRuleApi, deleteRuleApi } from '../api/rules'
 import type { RuleType } from '../types'
 import toast from 'react-hot-toast'
 

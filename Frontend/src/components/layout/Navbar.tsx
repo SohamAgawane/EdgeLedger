@@ -22,7 +22,7 @@ export default function Navbar({ onLogTrade }: { onLogTrade: () => void }) {
     >
       <div className="flex items-center gap-3 min-w-0">
         <span className="md:hidden" style={{ color: 'var(--text)' }}><LogoMark size={28} /></span>
-        <h1 className="font-display text-[28px] leading-none truncate" style={{ color: 'var(--text)' }}>
+        <h1 className="font-display text-[24px] leading-none truncate" style={{ color: 'var(--text)' }}>
           {PAGE_TITLES[pathname] ?? 'EdgeLedger'}
         </h1>
       </div>

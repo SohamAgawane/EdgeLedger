@@ -10,17 +10,6 @@ export default {
         display: ['"Instrument Serif"', 'Georgia', 'serif'],
         mono:    ['"Geist Mono Variable"', 'ui-monospace', 'monospace'],
       },
-      keyframes: {
-        shimmer: {
-          '0%':   { backgroundPosition: '-200% 0' },
-          '100%': { backgroundPosition: '200% 0' },
-        },
-        draw: { to: { strokeDashoffset: '0' } },
-      },
-      animation: {
-        shimmer: 'shimmer 2s infinite linear',
-        draw:    'draw 1.6s cubic-bezier(.3,.7,.2,1) .2s forwards',
-      },
     },
   },
   plugins: [],
