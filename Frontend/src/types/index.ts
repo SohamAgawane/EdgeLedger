@@ -55,12 +55,15 @@ export type RuleType =
   | 'max_trades_per_day'
   | 'no_trade_after_time'
   | 'no_revenge_trade'
+  | 'custom'
 
 export interface Rule {
   _id: string
   owner: string
   type: RuleType
   value: number | string | boolean
+  name?: string
+  description?: string
   isActive: boolean
   createdAt: string
 }

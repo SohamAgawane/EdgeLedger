@@ -29,11 +29,17 @@ const validateRule = (type: string, value: any) => {
             throw new ApiError(400, "no_revenge_trade value must be true");
         }
     }
+
+    if(type === "custom") {
+        if(value !== true) {
+            throw new ApiError(400, "custom rule value must be true");
+        }
+    }
 }
 
 const createRule = asyncHandler(async (req: Request, res: Response) => {
     // STEP 1 — get type and value from body
-    const { type, value } = req.body;
+    const { type, value, name, description } = req.body;
 
     if(!type) {
         throw new ApiError(400, "Rule type is required");
@@ -46,6 +52,21 @@ const createRule = asyncHandler(async (req: Request, res: Response) => {
 
     // STEP 3 — validate value format matches the rule type
     validateRule(type, value);
+
+    // custom (personal) rules: need a name, and a user may have many of them
+    if(type === "custom") {
+        if(typeof name !== "string" || !name.trim() || name.trim().length > 80) {
+            throw new ApiError(400, "Custom rule name is required (max 80 characters)");
+        }
+        const customRule = await Rule.create({
+            type, value, owner: req.user!._id,
+            name: name.trim(),
+            description: typeof description === "string" ? description.trim().slice(0, 300) : ""
+        });
+        return res.status(201).json(
+            new ApiResponse(201, customRule, "Rule created successfully")
+        );
+    }
 
     // STEP 4 — check if user already has an active rule of this type
     // a user should not have two max_capital_percent rules at once

@@ -9,7 +9,7 @@ export const useRules = () =>
 export const useCreateRule = () => {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (d: { type: RuleType; value: number | string | boolean }) => createRuleApi(d),
+    mutationFn: (d: { type: RuleType; value: number | string | boolean; name?: string; description?: string }) => createRuleApi(d),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['rules'] }); toast.success('Rule created') },
     onError: (e: any) => toast.error(e.response?.data?.message || 'Failed'),
   })

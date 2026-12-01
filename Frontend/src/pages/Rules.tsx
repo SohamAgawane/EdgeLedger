@@ -79,7 +79,7 @@ function RuleCard({ rule }: { rule: Rule }) {
         desc: rule.description || 'Personal trading rule',
         inputType: 'toggle',
       }
-    : RULE_META[rule.type]
+    : RULE_META[rule.type as PredefinedRuleType]
 
   const Icon = meta.icon
 
