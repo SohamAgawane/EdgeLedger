@@ -1,7 +1,10 @@
 import { useState, useRef } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Upload, SlidersHorizontal, BookOpen, Plus, ChevronLeft, ChevronRight } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { useTrades, useImportCsv } from '../hooks/useTrades'
+import type { ImportResult } from '../api/trades'
+import ImportResultModal from '../components/trade/ImportResultModal'
 import type { TradeFilters } from '../api/trades'
 import TradeTable from '../components/trade/TradeTable'
 import TradeFilter from '../components/trade/TradeFilters'
@@ -16,6 +19,14 @@ export default function Journal() {
   const [showFilters, setShowFilters] = useState(false)
   const { mutate: importCsv, isPending: importing } = useImportCsv()
   const fileRef = useRef<HTMLInputElement>(null)
+  const [importResult, setImportResult] = useState<ImportResult | null>(null)
+
+  const handleFile = (file: File) => {
+    if (!/\.(csv|tsv|txt)$/i.test(file.name)) return void toast.error('Please choose a .csv file')
+    if (file.size === 0) return void toast.error('That file is empty')
+    if (file.size > 5 * 1024 * 1024) return void toast.error('File is too large (max 5 MB)')
+    importCsv(file, { onSuccess: (res) => setImportResult(res.data.data) })
+  }
   const { data, isLoading } = useTrades(filters)
 
   const trades = data?.trades ?? []
@@ -36,8 +47,8 @@ export default function Journal() {
           <button onClick={() => fileRef.current?.click()} disabled={importing} className="btn-ghost !py-2 !px-3.5 text-[13.5px]">
             <Upload size={15} /> {importing ? 'Importing…' : 'Import CSV'}
           </button>
-          <input ref={fileRef} type="file" accept=".csv" className="hidden"
-            onChange={(e) => { if (e.target.files?.[0]) { importCsv(e.target.files[0]); e.target.value = '' } }} />
+          <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/csv,text/plain,application/vnd.ms-excel" className="hidden"
+            onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = '' }} />
         </div>
       </div>
 
@@ -64,6 +75,8 @@ export default function Journal() {
             className="btn-ghost !py-2 !px-3 text-[13px]">Next <ChevronRight size={15} /></button>
         </div>
       )}
+
+      <ImportResultModal result={importResult} onClose={() => setImportResult(null)} />
     </div>
   )
 }

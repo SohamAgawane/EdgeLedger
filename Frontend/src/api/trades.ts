@@ -26,7 +26,20 @@ export const getTradeApi = (id: string) => api.get<ApiResponse<Trade>>(`/trades/
 export const createTradeApi = (d: CreateTradePayload) => api.post<ApiResponse<{ trade: Trade; warnings: string[] }>>('/trades', d)
 export const updateTradeApi = (id: string, d: Partial<CreateTradePayload>) => api.patch<ApiResponse<Trade>>(`/trades/${id}`, d)
 export const deleteTradeApi = (id: string) => api.delete<ApiResponse<{ deleted: boolean }>>(`/trades/${id}`)
+export interface ImportRowIssue { row: number | null; reason: string }
+export interface ImportResult {
+  totalRows: number
+  imported: number
+  failed: number
+  errors: ImportRowIssue[]
+  // added by the flexible importer (optional so older servers still type-check)
+  warnings?: string[]
+  detectedColumns?: Record<string, string>
+  ignoredColumns?: string[]
+  format?: 'one-row-per-trade' | 'one-row-per-execution'
+}
+
 export const importCsvApi = (file: File) => {
   const fd = new FormData(); fd.append('file', file)
-  return api.post<ApiResponse<{ totalRows: number; imported: number; failed: number; errors: { row: number; reason: string }[] }>>('/trades/import-csv', fd)
+  return api.post<ApiResponse<ImportResult>>('/trades/import-csv', fd, { timeout: 120000 })
 }

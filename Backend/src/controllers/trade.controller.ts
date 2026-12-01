@@ -1,11 +1,15 @@
 import { Request, Response } from "express";
-import csv from "csv-parser";
 import fs from "fs";
 import { ApiResponse } from "../utils/ApiResponse";
 import { asyncHandler } from "../utils/asyncHandler";
 import { Trade } from "../models/trade.model";
 import { ApiError } from "../utils/ApiError";
 import { checkTradeAgainstRules } from "../utils/ruleEngine";
+import { decodeBuffer, parseTradeCsv } from "../utils/tradeCsvParser";
+
+/* -------------------------------------------------------------------------- */
+/*                                 CONTROLLERS                                */
+/* -------------------------------------------------------------------------- */
 
 const createTrade = asyncHandler(async (req: Request, res: Response) => {
     // STEP 1 - Get fields
@@ -90,7 +94,7 @@ const getTrades = asyncHandler(async (req: Request, res: Response) => {
         filter.mistakeCategory = req.query.mistakeCategory;
     }
 
-    // date reange filter - from=2026-01-01&to=2026-06-30
+    // date range filter - from=2026-01-01&to=2026-06-30
     if (req.query.from || req.query.to) {
         filter.entryDate = {};
         // $gte and $lte are MongoDB range operators
@@ -237,7 +241,7 @@ const deleteTrade = asyncHandler(async (req: Request, res: Response) => {
 
     return res.status(200).json(
         new ApiResponse(200, { deleted: true }, "Trade deleted successfully")
-    )
+    );
 });
 
 const importTradesFromCSV = asyncHandler(async (req: Request, res: Response) => {
@@ -248,183 +252,66 @@ const importTradesFromCSV = asyncHandler(async (req: Request, res: Response) => 
 
     const filePath = req.file.path;
 
-    const validRows: any[] = [];
-    const errors: any[] = [];
+    try {
+        // STEP 2 - Parse. Columns can be in any order and most are optional; see utils/tradeCsvParser.ts
+        const buffer = await fs.promises.readFile(filePath);
+        const parsed = parseTradeCsv(decodeBuffer(buffer));
+        const errors = [...parsed.errors];
 
-    // STEP 2 - Read CSV
-    await new Promise<void>((resolve, reject) => {
-        fs.createReadStream(filePath)
-            .pipe(csv())
-            .on("data", (row: any) => {
+        // A file-level problem (no header / no symbol column / empty) means nothing was importable
+        const fileLevelError = errors.find((e) => e.row === null && parsed.trades.length === 0);
+        if (fileLevelError) {
+            throw new ApiError(400, fileLevelError.reason, errors);
+        }
 
-                const rowNumber = validRows.length + errors.length + 1;
-
-                const isOpen =
-                    String(row.isOpen).toLowerCase() === "true";
-
-                // Required fields
-                if (
-                    !row.symbol ||
-                    !row.buyPrice ||
-                    !row.quantity ||
-                    !row.entryDate ||
-                    !row.sector
-                ) {
-                    errors.push({
-                        row: rowNumber,
-                        reason:
-                            "Missing required fields: symbol, buyPrice, quantity, entryDate, sector",
-                    });
-                    return;
-                }
-
-                if (!isOpen && !row.sellPrice) {
-                    errors.push({
-                        row: rowNumber,
-                        reason:
-                            "Sell price is required for closed trades",
-                    });
-                    return;
-                }
-
-                // Type conversion
-                const buyPrice = Number(row.buyPrice);
-                const sellPrice = isOpen
-                    ? null
-                    : Number(row.sellPrice);
-
-                const quantity = Number(row.quantity);
-
-                const entryDate = new Date(row.entryDate);
-
-                const exitDate =
-                    !isOpen && row.exitDate
-                        ? new Date(row.exitDate)
-                        : null;
-
-                const convictionScore = row.convictionScore
-                    ? Number(row.convictionScore)
-                    : undefined;
-
-                // Validation
-                if (Number.isNaN(buyPrice) || buyPrice <= 0) {
-                    errors.push({
-                        row: rowNumber,
-                        reason: "Invalid buyPrice",
-                    });
-                    return;
-                }
-
-                if (
-                    !isOpen &&
-                    (Number.isNaN(sellPrice as number) || (sellPrice as number) <= 0)
-                ) {
-                    errors.push({
-                        row: rowNumber,
-                        reason: "Invalid sellPrice",
-                    });
-                    return;
-                }
-
-                if (
-                    Number.isNaN(quantity) ||
-                    quantity <= 0
-                ) {
-                    errors.push({
-                        row: rowNumber,
-                        reason: "Invalid quantity",
-                    });
-                    return;
-                }
-
-                if (Number.isNaN(entryDate.getTime())) {
-                    errors.push({
-                        row: rowNumber,
-                        reason: "Invalid entryDate",
-                    });
-                    return;
-                }
-
-                if (
-                    exitDate &&
-                    Number.isNaN(exitDate.getTime())
-                ) {
-                    errors.push({
-                        row: rowNumber,
-                        reason: "Invalid exitDate",
-                    });
-                    return;
-                }
-
-                validRows.push({
-                    owner: req.user!._id,
-
-                    symbol: row.symbol.trim().toUpperCase(),
-
-                    buyPrice,
-
-                    sellPrice,
-
-                    quantity,
-
-                    entryDate,
-
-                    exitDate,
-
-                    isOpen,
-
-                    sector: row.sector.trim(),
-
-                    emotionBefore:
-                        row.emotionBefore?.trim() || undefined,
-
-                    emotionAfter:
-                        row.emotionAfter?.trim() || undefined,
-
-                    mistakeCategory:
-                        row.mistakeCategory?.trim() || undefined,
-
-                    convictionScore,
-
-                    notes:
-                        row.notes?.trim() || "",
-
-                    pnl: isOpen
-                        ? null
-                        : ((sellPrice as number) - buyPrice) * quantity,
+        // STEP 3 - Schema-validate every parsed trade (enums, min/max, ...) so one bad row can't sink the batch
+        const docs: any[] = [];
+        for (const t of parsed.trades) {
+            const doc = { ...t, owner: req.user!._id };
+            const schemaErr = new Trade(doc).validateSync();
+            if (schemaErr) {
+                errors.push({
+                    row: null,
+                    reason: `${t.symbol}: ${Object.values(schemaErr.errors).map((e: any) => e.message).join("; ")}`,
                 });
-            })
-            .on("end", () => resolve())
-            .on("error", (err) => reject(err));
-    });
+                continue;
+            }
+            docs.push(doc);
+        }
 
-    // STEP 3 - Insert
-    let imported = 0;
+        // STEP 4 - Insert (partial success allowed). insertMany skips save hooks, pnl is already computed.
+        let imported = 0;
+        if (docs.length > 0) {
+            try {
+                const inserted = await Trade.insertMany(docs, { ordered: false });
+                imported = inserted.length;
+            } catch (err: any) {
+                imported = err.result?.insertedCount ?? err.insertedDocs?.length ?? 0;
+                errors.push({ row: null, reason: `Database error: ${err.message}` });
+            }
+        }
 
-    if (validRows.length > 0) {
-        const inserted = await Trade.insertMany(validRows, {
-            ordered: false,
-        });
-
-        imported = inserted.length;
+        // STEP 5 - Response (existing keys unchanged; extra keys are additive)
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                {
+                    totalRows: parsed.totalRows,
+                    imported,
+                    failed: errors.length,
+                    errors,
+                    warnings: parsed.warnings,
+                    detectedColumns: parsed.columnMapping,
+                    ignoredColumns: parsed.ignoredColumns,
+                    format: parsed.mode,
+                },
+                `Import completed. ${imported} trades imported.`
+            )
+        );
+    } finally {
+        // Always delete temp file, even on error
+        fs.promises.unlink(filePath).catch(() => {});
     }
-
-    // STEP 4 - Delete temp file
-    fs.unlinkSync(filePath);
-
-    // STEP 5 - Response
-    return res.status(200).json(
-        new ApiResponse(
-            200,
-            {
-                totalRows: validRows.length + errors.length,
-                imported,
-                failed: errors.length,
-                errors,
-            },
-            `Import completed. ${imported} trades imported.`
-        )
-    );
 });
 
 export { createTrade, getTrades, getTradeById, updateTrade, deleteTrade, importTradesFromCSV };

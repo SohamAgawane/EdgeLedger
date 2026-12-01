@@ -53,6 +53,14 @@ export const useDeleteTrade = () => {
   })
 }
 
+export const getImportErrorMessage = (e: any): string => {
+  if (e?.response?.data?.message) return e.response.data.message
+  if (e?.response?.status === 413) return 'File is too large (max 5 MB).'
+  if (e?.code === 'ECONNABORTED') return 'The server took too long to respond. Please try again.'
+  if (!e?.response) return 'Could not reach the server. Check your connection and try again.'
+  return 'Import failed'
+}
+
 export const useImportCsv = () => {
   const qc = useQueryClient()
   return useMutation({
@@ -61,8 +69,9 @@ export const useImportCsv = () => {
       qc.invalidateQueries({ queryKey: ['trades'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
       const { imported, failed } = res.data.data
-      toast.success(`Imported ${imported} trades. ${failed} failed.`)
+      if (imported > 0) toast.success(`Imported ${imported} ${imported === 1 ? 'trade' : 'trades'}${failed ? `, ${failed} skipped` : ''}`)
+      else toast.error('No trades were imported')
     },
-    onError: () => toast.error('Import failed'),
+    onError: (e: any) => toast.error(getImportErrorMessage(e), { duration: 6000 }),
   })
 }
